@@ -7,3 +7,4 @@
 
 - ais.ts: pure tested AIS decoding (NMEA 1/2/3/18, Signal K) and CPA/TCPA risk (danger <1 NM in 30 min, caution <2 NM in 60 min); web targets via authenticated fetchAisTargets (aisstream, 15 s sample; login required to protect the free aisstream key quota), onboard via browser WebSocket so it must be wss on https.
 - onboard-alarms.ts: pure tested anchor-drag (metres > radius) and wind-shift (wrapped angle > tolerance) rules; /allarmi uses browser GPS watch, Web Audio siren and Screen Wake Lock, client-only, no storage.
+- clouds.ts: Tratta 'Nuvole' replaces the radar box with ICON-2I cloud_cover grid (Open-Meteo, same model as wind), hourly slider forward 72 h, slim bottom bar so the North Adriatic stays visible.

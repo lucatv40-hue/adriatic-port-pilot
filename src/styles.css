@@ -334,3 +334,4 @@ button, a, input, label { touch-action: manipulation; }
 .ais-panel { position: absolute; bottom: 12px; left: 12px; z-index: 560; width: min(20rem, calc(100% - 24px)); display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; font-size: 12px; line-height: 1.25; border-radius: 10px; background: var(--color-card); color: var(--color-card-foreground); box-shadow: 0 4px 16px oklch(0 0 0 / 0.2); }
 .ais-alert-danger { color: #dc2626; font-weight: 700; }
 .ais-alert-caution { color: #b45309; font-weight: 600; }
+.cloud-overlay { image-rendering: auto; filter: blur(6px); pointer-events: none; }
