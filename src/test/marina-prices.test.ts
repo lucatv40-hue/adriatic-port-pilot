@@ -28,9 +28,9 @@ describe("listini ufficiali transito 2026", () => {
 });
 
 describe("importazione marina italiani e scelta dimensioni", () => {
-  it("copre tutti i 36 porti italiani presenti sulla mappa", () => {
+  it("copre tutti i 53 porti italiani presenti sulla mappa", () => {
     const ports = PORTS.filter(p => p.region !== "Istria");
-    expect(ports).toHaveLength(36);
+    expect(ports).toHaveLength(53);
     expect(ports.filter(p => !ITALIAN_PRICE_COVERAGE[p.id])).toEqual([]);
   });
   it.each([["certosa", 100], ["saline", 83], ["sangiusto", 93], ["lepanto", 150], ["sanrocco", 84], ["goro", 65], ["santandrea", 55]] as const)("%s usa il giornaliero in acqua per 12 m", (id, price) => {
@@ -44,8 +44,8 @@ describe("importazione marina italiani e scelta dimensioni", () => {
     expect(tariffFor(tariff, 12, 11)).toBeNull();
     expect(tariffFor(tariff, NaN)).toBeNull();
   });
-  it("non inventa prezzi per i 25 porti senza listino dettagliato verificabile", () => {
-    expect(PORTS.filter(p => p.region !== "Istria" && !MARINA_PRICES[p.id])).toHaveLength(25);
+  it("non inventa prezzi per i 42 porti senza listino dettagliato verificabile", () => {
+    expect(PORTS.filter(p => p.region !== "Istria" && !MARINA_PRICES[p.id])).toHaveLength(42);
     expect(publishedPrice("fiorita", "alta", 10, undefined, "2026-11-26")).toBeNull();
     expect(ITALIAN_PRICE_COVERAGE["fiorita"]?.status).toBe("non-verificabile");
   });

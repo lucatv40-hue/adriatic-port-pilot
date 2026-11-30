@@ -210,5 +210,90 @@
     "status": "non-verificabile",
     "sourceUrl": "https://www.portosanvito.it/",
     "note": "Nessun listino giornaliero attuale verificabile trovato; richiedere preventivo."
+  },
+  "caleri": {
+    "checkedAt": "2026-11-30",
+    "status": "non-verificabile",
+    "note": "Nuovo porto in mappa; listino non ancora verificato, prezzo indicativo di zona."
+  },
+  "fossone": {
+    "checkedAt": "2026-11-30",
+    "status": "non-verificabile",
+    "note": "Nuovo porto in mappa; listino non ancora verificato, prezzo indicativo di zona."
+  },
+  "oasi": {
+    "checkedAt": "2026-11-30",
+    "status": "non-verificabile",
+    "note": "Nuovo porto in mappa; listino non ancora verificato, prezzo indicativo di zona."
+  },
+  "pila": {
+    "checkedAt": "2026-11-30",
+    "status": "non-verificabile",
+    "note": "Nuovo porto in mappa; listino non ancora verificato, prezzo indicativo di zona."
+  },
+  "alberoni": {
+    "checkedAt": "2026-11-30",
+    "status": "non-verificabile",
+    "note": "Nuovo porto in mappa; listino non ancora verificato, prezzo indicativo di zona."
+  },
+  "sangiorgio": {
+    "checkedAt": "2026-11-30",
+    "status": "non-verificabile",
+    "note": "Nuovo porto in mappa; listino non ancora verificato, prezzo indicativo di zona."
+  },
+  "ventodivenezia": {
+    "checkedAt": "2026-11-30",
+    "status": "non-verificabile",
+    "note": "Nuovo porto in mappa; listino non ancora verificato, prezzo indicativo di zona."
+  },
+  "liogrando": {
+    "checkedAt": "2026-11-30",
+    "status": "non-verificabile",
+    "note": "Nuovo porto in mappa; listino non ancora verificato, prezzo indicativo di zona."
+  },
+  "cavallino": {
+    "checkedAt": "2026-11-30",
+    "status": "non-verificabile",
+    "note": "Nuovo porto in mappa; listino non ancora verificato, prezzo indicativo di zona."
+  },
+  "delfaro": {
+    "checkedAt": "2026-11-30",
+    "status": "non-verificabile",
+    "note": "Nuovo porto in mappa; listino non ancora verificato, prezzo indicativo di zona."
+  },
+  "portegrandi": {
+    "checkedAt": "2026-11-30",
+    "status": "non-verificabile",
+    "note": "Nuovo porto in mappa; listino non ancora verificato, prezzo indicativo di zona."
+  },
+  "piavevecchia": {
+    "checkedAt": "2026-11-30",
+    "status": "non-verificabile",
+    "note": "Nuovo porto in mappa; listino non ancora verificato, prezzo indicativo di zona."
+  },
+  "falconera": {
+    "checkedAt": "2026-11-30",
+    "status": "non-verificabile",
+    "note": "Nuovo porto in mappa; listino non ancora verificato, prezzo indicativo di zona."
+  },
+  "baseleghe": {
+    "checkedAt": "2026-11-30",
+    "status": "non-verificabile",
+    "note": "Nuovo porto in mappa; listino non ancora verificato, prezzo indicativo di zona."
+  },
+  "volano": {
+    "checkedAt": "2026-11-30",
+    "status": "non-verificabile",
+    "note": "Nuovo porto in mappa; listino non ancora verificato, prezzo indicativo di zona."
+  },
+  "gorino": {
+    "checkedAt": "2026-11-30",
+    "status": "non-verificabile",
+    "note": "Nuovo porto in mappa; listino non ancora verificato, prezzo indicativo di zona."
+  },
+  "lazzaretto": {
+    "checkedAt": "2026-11-30",
+    "status": "non-verificabile",
+    "note": "Nuovo porto in mappa; listino non ancora verificato, prezzo indicativo di zona."
   }
 }
