@@ -99,7 +99,7 @@ export const PORTS: Port[] = [
 ];
 export const getPort = (id: string) => PORTS.find((p) => p.id === id);
 
-export interface Boat { name?: string; length: number; beam: number; draft: number }
+export interface Boat { name?: string; length: number; beam: number; draft: number; cruiseSpeed?: number | undefined }
 export type Fit = { ok: boolean; reasons: string[] };
 export function checkFit(p: Port, b: Boat | null): Fit {
   if (!b) return { ok: true, reasons: [] };

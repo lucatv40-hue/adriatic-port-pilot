@@ -7,6 +7,7 @@ import { RotateCcw, Navigation2, TriangleAlert, Crosshair, Flag, Plus, Undo2, Sa
 import { sailRoute, type SailMode } from "@/lib/sailing";
 import { forecastAtArrival } from "@/lib/route-timing";
 import { getPort } from "@/lib/ports";
+import { useBoat } from "@/lib/boat";
 import { noticesQuery, sourcesQuery, CATEGORY_LABEL } from "@/lib/notices";
 import { matchNotice } from "@/lib/route-notices";
 import { StationAccuracy } from "@/components/StationAccuracy";
@@ -62,6 +63,9 @@ function PlanInner() {
   const [to, setTo] = useState<string | null>(search.to ?? null);
   const [departure, setDeparture] = useState("");
   const [speed, setSpeed] = useState("6");
+  const { boat: myBoat } = useBoat();
+  const boatSpeed = myBoat?.cruiseSpeed;
+  useEffect(() => { if (boatSpeed && boatSpeed > 0) setSpeed(String(boatSpeed)); }, [boatSpeed]);
   const [selectedPoint, setSelectedPoint] = useState(0);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [reference, setReference] = useState<{ point: number; time: number } | null>(null);
@@ -258,7 +262,7 @@ function PlanInner() {
       <div className="space-y-4 p-4">
         <div className="grid min-w-0 gap-3 border-b pb-4">
           <label className="min-w-0 text-sm font-bold">Partenza (ora italiana)<Input type="datetime-local" className="mt-1 h-12 min-w-0 max-w-full text-base" value={departure} onChange={(e) => { setReference(null); setSelectedTime(null); setDeparture(e.target.value); }} /></label>
-          <label className="text-sm font-bold">Velocità media (kn)<Input type="number" min="0.1" step="0.1" inputMode="decimal" className="mt-1 h-12 text-base" value={speed} onChange={(e) => setSpeed(e.target.value)} /></label>
+          <label className="text-sm font-bold">Velocità media (kn){boatSpeed ? " · dalla scheda barca" : ""}<Input type="number" min="0.1" step="0.1" inputMode="decimal" className="mt-1 h-12 text-base" value={speed} onChange={(e) => setSpeed(e.target.value)} /></label>
           <p className="text-xs text-muted-foreground">Vento: ICON-2I · ItaliaMeteo via Open-Meteo · nessun ripiego su altri modelli.</p>
           {(!Number.isFinite(Number(speed)) || Number(speed) <= 0) && <p className="text-sm text-destructive" role="alert">Inserisci una velocità maggiore di zero.</p>}
           {lastStop && <p className="text-sm font-bold">Arrivo previsto: {formatRouteTime(lastStop.arrival)} · durata {Math.floor(durationMinutes / 60)} h {durationMinutes % 60} min</p>}

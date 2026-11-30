@@ -19,9 +19,9 @@ export const Route = createFileRoute("/barca")({
 function BoatPage() {
   const { user, boat, onlyFit, setOnlyFit, save, loading } = useBoat();
   const plan = usePlan();
-  const [f, setF] = useState({ name: "", length: "", beam: "", draft: "" });
+  const [f, setF] = useState({ name: "", length: "", beam: "", draft: "", speed: "" });
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (boat) setF({ name: boat.name ?? "", length: String(boat.length), beam: String(boat.beam), draft: String(boat.draft) }); }, [boat]);
+  useEffect(() => { if (boat) setF({ name: boat.name ?? "", length: String(boat.length), beam: String(boat.beam), draft: String(boat.draft), speed: boat.cruiseSpeed ? String(boat.cruiseSpeed) : "" }); }, [boat]);
 
   if (loading) return <p className="p-4 text-muted-foreground">Caricamento…</p>;
   if (!user) return (
@@ -44,8 +44,8 @@ function BoatPage() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const b = { name: f.name.trim(), length: Number(f.length), beam: Number(f.beam), draft: Number(f.draft) };
-    if (!(b.length > 0 && b.beam > 0 && b.draft > 0)) { toast.error("Inserisci valori validi"); return; }
+    const b = { name: f.name.trim(), length: Number(f.length), beam: Number(f.beam), draft: Number(f.draft), cruiseSpeed: f.speed.trim() ? Number(f.speed) : undefined };
+    if (!(b.length > 0 && b.beam > 0 && b.draft > 0) || (b.cruiseSpeed !== undefined && !(b.cruiseSpeed > 0))) { toast.error("Inserisci valori validi"); return; }
     setBusy(true);
     try { await save(b); toast.success("Barca salvata nel tuo account"); } catch { toast.error("Salvataggio non riuscito"); } finally { setBusy(false); }
   };
@@ -59,6 +59,8 @@ function BoatPage() {
       <div className="space-y-1.5"><Label htmlFor="name" className="text-base">Nome</Label>
         <Input id="name" className="h-12 text-lg" placeholder="Es. Maestrale" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
       {field("length", "Lunghezza fuori tutto")}{field("beam", "Larghezza")}{field("draft", "Pescaggio")}
+      <div className="space-y-1.5"><Label htmlFor="speed" className="text-base">Velocità media di crociera (nodi)</Label>
+        <Input id="speed" inputMode="decimal" type="number" step="0.1" min="0.1" className="h-12 text-lg" placeholder="Es. 6" value={f.speed} onChange={(e) => setF({ ...f, speed: e.target.value })} /></div>
       <div className="space-y-2 rounded-xl bg-muted p-3 text-sm">
         <p className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-warning" /> Arancione: fondale insufficiente (margine 0,5 m)</p>
         <p className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-muted-foreground" /> Grigio: la barca non entra</p>

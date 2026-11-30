@@ -3,6 +3,10 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import type { Boat } from "./ports";
 
+// cruise_speed was added after the generated types; keep the boats table loosely typed here.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const boats = () => (supabase as any).from("boats");
+
 const MODE = "ra-onlyfit";
 const EVT = "ra-boat";
 
@@ -21,8 +25,8 @@ export function useBoat() {
       if (!alive) return;
       setUser(user);
       if (user) {
-        const { data } = await supabase.from("boats").select("name,length,beam,draft").eq("user_id", user.id).maybeSingle();
-        if (alive) setBoat(data ? { name: data.name, length: Number(data.length), beam: Number(data.beam), draft: Number(data.draft) } : null);
+        const { data } = await boats().select("name,length,beam,draft,cruise_speed").eq("user_id", user.id).maybeSingle();
+        if (alive) setBoat(data ? { name: data.name, length: Number(data.length), beam: Number(data.beam), draft: Number(data.draft), cruiseSpeed: data.cruise_speed == null ? undefined : Number(data.cruise_speed) } : null);
       } else setBoat(null);
       if (alive) setLoading(false);
     };
@@ -36,8 +40,8 @@ export function useBoat() {
   const save = async (b: Boat | null) => {
     if (!user) throw new Error("Accedi per salvare la barca");
     const { error } = b
-      ? await supabase.from("boats").upsert({ user_id: user.id, name: b.name ?? "", length: b.length, beam: b.beam, draft: b.draft, updated_at: new Date().toISOString() })
-      : await supabase.from("boats").delete().eq("user_id", user.id);
+      ? await boats().upsert({ user_id: user.id, name: b.name ?? "", length: b.length, beam: b.beam, draft: b.draft, cruise_speed: b.cruiseSpeed ?? null, updated_at: new Date().toISOString() })
+      : await boats().delete().eq("user_id", user.id);
     if (error) throw error;
     window.dispatchEvent(new Event(EVT));
   };
