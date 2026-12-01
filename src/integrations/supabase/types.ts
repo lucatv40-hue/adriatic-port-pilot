@@ -50,6 +50,7 @@ export type Database = {
       boats: {
         Row: {
           beam: number
+          cruise_speed: number | null
           draft: number
           length: number
           name: string
@@ -58,6 +59,7 @@ export type Database = {
         }
         Insert: {
           beam: number
+          cruise_speed?: number | null
           draft: number
           length: number
           name?: string
@@ -66,6 +68,7 @@ export type Database = {
         }
         Update: {
           beam?: number
+          cruise_speed?: number | null
           draft?: number
           length?: number
           name?: string
