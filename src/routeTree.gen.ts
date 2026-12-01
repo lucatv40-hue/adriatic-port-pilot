@@ -17,6 +17,7 @@ import { Route as AvvisiRouteImport } from './routes/avvisi'
 import { Route as BarcaRouteImport } from './routes/barca'
 import { Route as CartaRouteImport } from './routes/carta'
 import { Route as CookieRouteImport } from './routes/cookie'
+import { Route as PortolanoRouteImport } from './routes/portolano'
 import { Route as PreferitiRouteImport } from './routes/preferiti'
 import { Route as PrezziRouteImport } from './routes/prezzi'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -74,6 +75,11 @@ const CartaRoute = CartaRouteImport.update({
 const CookieRoute = CookieRouteImport.update({
   id: '/cookie',
   path: '/cookie',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortolanoRoute = PortolanoRouteImport.update({
+  id: '/portolano',
+  path: '/portolano',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PreferitiRoute = PreferitiRouteImport.update({
@@ -188,6 +194,7 @@ export interface FileRoutesByFullPath {
   '/barca': typeof BarcaRoute
   '/carta': typeof CartaRoute
   '/cookie': typeof CookieRoute
+  '/portolano': typeof PortolanoRoute
   '/preferiti': typeof PreferitiRoute
   '/prezzi': typeof PrezziRoute
   '/privacy': typeof PrivacyRoute
@@ -216,6 +223,7 @@ export interface FileRoutesByTo {
   '/barca': typeof BarcaRoute
   '/carta': typeof CartaRoute
   '/cookie': typeof CookieRoute
+  '/portolano': typeof PortolanoRoute
   '/preferiti': typeof PreferitiRoute
   '/prezzi': typeof PrezziRoute
   '/privacy': typeof PrivacyRoute
@@ -246,6 +254,7 @@ export interface FileRoutesById {
   '/barca': typeof BarcaRoute
   '/carta': typeof CartaRoute
   '/cookie': typeof CookieRoute
+  '/portolano': typeof PortolanoRoute
   '/preferiti': typeof PreferitiRoute
   '/prezzi': typeof PrezziRoute
   '/privacy': typeof PrivacyRoute
@@ -276,6 +285,7 @@ export interface FileRouteTypes {
     | '/barca'
     | '/carta'
     | '/cookie'
+    | '/portolano'
     | '/preferiti'
     | '/prezzi'
     | '/privacy'
@@ -304,6 +314,7 @@ export interface FileRouteTypes {
     | '/barca'
     | '/carta'
     | '/cookie'
+    | '/portolano'
     | '/preferiti'
     | '/prezzi'
     | '/privacy'
@@ -333,6 +344,7 @@ export interface FileRouteTypes {
     | '/barca'
     | '/carta'
     | '/cookie'
+    | '/portolano'
     | '/preferiti'
     | '/prezzi'
     | '/privacy'
@@ -363,6 +375,7 @@ export interface RootRouteChildren {
   BarcaRoute: typeof BarcaRoute
   CartaRoute: typeof CartaRoute
   CookieRoute: typeof CookieRoute
+  PortolanoRoute: typeof PortolanoRoute
   PreferitiRoute: typeof PreferitiRoute
   PrezziRoute: typeof PrezziRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -435,6 +448,13 @@ declare module '@tanstack/react-router' {
       path: '/cookie'
       fullPath: '/cookie'
       preLoaderRoute: typeof CookieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portolano': {
+      id: '/portolano'
+      path: '/portolano'
+      fullPath: '/portolano'
+      preLoaderRoute: typeof PortolanoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/preferiti': {
@@ -601,6 +621,7 @@ const rootRouteChildren: RootRouteChildren = {
   BarcaRoute: BarcaRoute,
   CartaRoute: CartaRoute,
   CookieRoute: CookieRoute,
+  PortolanoRoute: PortolanoRoute,
   PreferitiRoute: PreferitiRoute,
   PrezziRoute: PrezziRoute,
   PrivacyRoute: PrivacyRoute,
