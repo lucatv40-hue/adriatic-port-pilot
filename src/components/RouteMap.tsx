@@ -15,6 +15,7 @@ import { moveWaypoint, waypointGesture } from "@/lib/waypoint-edit";
 import { formatRouteTime } from "@/lib/route-timing";
 import type { RouteSection } from "@/lib/route-risk";
 import { cpa, risk, type AisTarget, type Own } from "@/lib/ais";
+import { addNeverinControl } from "@/components/NeverinControl";
 
 type P = { lat: number; lon: number };
 type N = { id: string; lat: number; lon: number; radius_km: number; title: string; onRoute: boolean };
@@ -39,6 +40,7 @@ export default function RouteMap({ cloudGrid = null, cloudIndex = 0, from, to, p
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap contributors" }).addTo(m);
     L.tileLayer("https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png", { maxZoom: 18, className: "seamark", attribution: "© OpenSeaMap" }).addTo(m);
     ports.current = L.layerGroup().addTo(m); route.current = L.layerGroup().addTo(m); warn.current = L.layerGroup().addTo(m);
+    addNeverinControl(m);
     map.current = m;
     if (centerRef) centerRef.current = () => { const c = m.getCenter(); return { lat: +c.lat.toFixed(5), lon: +c.lng.toFixed(5) }; };
     setInstance(m);

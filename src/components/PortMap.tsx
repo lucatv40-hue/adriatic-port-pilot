@@ -7,6 +7,7 @@ import { Layers, LocateFixed } from "lucide-react";
 import { toast } from "sonner";
 import type { Port, FitLevel } from "@/lib/ports";
 import { MAP_VIEW_KEY } from "@/lib/offline";
+import { addNeverinControl } from "@/components/NeverinControl";
 import { Button } from "@/components/ui/button";
 
 export default function PortMap({ ports, levels, onSelect }: { ports: Port[]; levels: Map<string, FitLevel>; onSelect: (id: string) => void }) {
@@ -34,6 +35,7 @@ export default function PortMap({ ports, levels, onSelect }: { ports: Port[]; le
       iconCreateFunction: (c) => L.divIcon({ className: "", html: `<div class="port-cluster">${c.getChildCount()}</div>`, iconSize: [40, 40] }),
     }).addTo(m);
     map.current = m;
+    addNeverinControl(m);
     return () => { m.scrollWheelZoom.disable(); m.remove(); map.current = null; };
   }, []);
 
