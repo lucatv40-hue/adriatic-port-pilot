@@ -7,6 +7,7 @@ import { isNoticeActive } from "@/lib/zones";
 import { REGIONS } from "@/lib/ports";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { IimReferences } from "@/components/IimReferences";
 
 const NoticeMap = lazy(() => import("@/components/NoticeMap"));
 
@@ -66,6 +67,7 @@ function Notices() {
             </article>
           );
         })}
+        {status !== "scaduti" && <IimReferences zone={zone} />}
         <Link to="/admin/avvisi" className="flex items-center justify-center gap-1 pt-2 text-xs text-muted-foreground"><Settings2 className="h-3 w-3" /> Pannello admin</Link>
         <Link to="/admin/gestori" className="flex items-center justify-center gap-1 text-xs text-muted-foreground"><Settings2 className="h-3 w-3" /> Richieste gestori</Link>
       </div>

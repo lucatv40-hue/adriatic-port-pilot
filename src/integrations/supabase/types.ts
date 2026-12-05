@@ -25,6 +25,7 @@ export type Database = {
           wind_kn: number
           zones: string[]
         }
+        ComputedFields: never
         Insert: {
           email_enabled?: boolean
           last_weather_alert_at?: string | null
@@ -57,6 +58,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           beam: number
           cruise_speed?: number | null
@@ -84,6 +86,7 @@ export type Database = {
           member_email: string
           owner_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -98,6 +101,34 @@ export type Database = {
         }
         Relationships: []
       }
+      iim_bulletins: {
+        Row: {
+          checked_at: string
+          issued_at: string
+          number: number
+          references: NonNullable<Json>
+          source_url: string
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at?: string
+          issued_at: string
+          number: number
+          references?: NonNullable<Json>
+          source_url: string
+          year: number
+        }
+        Update: {
+          checked_at?: string
+          issued_at?: string
+          number?: number
+          references?: NonNullable<Json>
+          source_url?: string
+          year?: number
+        }
+        Relationships: []
+      }
       listing_events: {
         Row: {
           created_at: string
@@ -105,6 +136,7 @@ export type Database = {
           kind: string
           listing_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: number
@@ -140,13 +172,14 @@ export type Database = {
           phone: string
           photos: string[]
           port_id: string | null
-          rates: Json
+          rates: NonNullable<Json>
           request_note: string
           status: string
           town: string
           updated_at: string
           website: string
         }
+        ComputedFields: never
         Insert: {
           availability?: string
           created_at?: string
@@ -159,7 +192,7 @@ export type Database = {
           phone?: string
           photos?: string[]
           port_id?: string | null
-          rates?: Json
+          rates?: NonNullable<Json>
           request_note?: string
           status?: string
           town?: string
@@ -178,7 +211,7 @@ export type Database = {
           phone?: string
           photos?: string[]
           port_id?: string | null
-          rates?: Json
+          rates?: NonNullable<Json>
           request_note?: string
           status?: string
           town?: string
@@ -201,6 +234,7 @@ export type Database = {
           method: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           country: string
           credits_month?: number
@@ -254,6 +288,7 @@ export type Database = {
           verified: boolean
           zone: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           category?: string
@@ -313,6 +348,7 @@ export type Database = {
           p256dh: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -341,13 +377,14 @@ export type Database = {
           last_alert_at: string | null
           last_check_at: string | null
           name: string
-          points: Json
+          points: NonNullable<Json>
           speed_kn: number
           to_port: string | null
           user_id: string
           wave_m: number
           wind_kn: number
         }
+        ComputedFields: never
         Insert: {
           baseline?: Json | null
           created_at?: string
@@ -357,7 +394,7 @@ export type Database = {
           last_alert_at?: string | null
           last_check_at?: string | null
           name?: string
-          points: Json
+          points: NonNullable<Json>
           speed_kn?: number
           to_port?: string | null
           user_id: string
@@ -373,7 +410,7 @@ export type Database = {
           last_alert_at?: string | null
           last_check_at?: string | null
           name?: string
-          points?: Json
+          points?: NonNullable<Json>
           speed_kn?: number
           to_port?: string | null
           user_id?: string
@@ -398,6 +435,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cancel_at_period_end?: boolean
           created_at?: string
@@ -436,6 +474,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]

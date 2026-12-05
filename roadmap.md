@@ -12,6 +12,7 @@
 - [x] Inserire un waypoint premendo un segmento per almeno 0,5 secondi: punti rinumerati, traccia conservata, tempi e meteo ricalcolati; verificato con dito su mobile e mouse su PC, anche dopo ricaricamento.
 
 ## Aperto
+- [x] Collegati i sei fascicoli recenti IIM all'importatore gratuito esistente: 18 riferimenti bibliografici verificati visibili in Avvisi, filtrabili per zona, con link alla pagina ufficiale; non ordinanze locali né testo ripubblicato. Nessuna scadenza, coordinata o prescrizione dedotta. Aggiornamento delle nuove pubblicazioni dopo la pubblicazione dell'app; verifica mobile/PC e test.
 - [ ] Integrare ordinanze Guardia Costiera Alto Adriatico nei controlli esistenti. Bloccato: l’endpoint get-poi restituisce HTTP 403 alle richieste server anche con sessione pubblica e token CSRF; occorre un accesso automatico autorizzato. Nessuna modifica agli importatori o alle schedule esistenti. Le coordinate del portale sono illustrative, non confini esatti; validità e prescrizioni richiedono il documento ufficiale.
 - [x] Pulsante Radar meteo in Carta e Tratta: Radar-DPC SRI, ultime 2 ore a passi di 5 minuti, colori pioggia, play/pausa e chiusura; futuro non disponibile dalla fonte pubblica.
 - [x] Ricerca dei 36 porti italiani della mappa: 11 listini dettagliati disponibili (10 aggiunti, inclusi 3 futuri), 25 senza listino attuale verificabile; niente prezzi inventati o di altri marina.

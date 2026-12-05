@@ -4,6 +4,7 @@
 // L'AI traduce, riassume e classifica; le coordinate arrivano solo dal testo o da località note (marcate non verificate).
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { parseHhi, inNorthAdriatic, placeFor } from "@/lib/hhi";
+import { importIim } from "@/lib/iim-import.server";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Admin = SupabaseClient<any>;
@@ -135,8 +136,9 @@ async function importItaly(admin: Admin) {
 }
 
 export async function importNotices(admin: Admin, opts: { italy?: boolean } = { italy: true }) {
+  const iim = await importIim(admin);
   const hhi = await importHhi(admin);
   const italy = opts.italy ? await importItaly(admin) : null;
-  const errors = [hhi.error, ...(italy?.errors ?? [])].filter(Boolean) as string[];
-  return { added: hhi.added + (italy?.added ?? 0), updated: hhi.updated, checked: hhi.added + hhi.updated, credits: italy?.credits ?? null, errors };
+  const errors = [...iim.errors, hhi.error, ...(italy?.errors ?? [])].filter(Boolean) as string[];
+  return { added: hhi.added + (italy?.added ?? 0), iimReferences: iim.added, updated: hhi.updated, checked: hhi.added + hhi.updated, credits: italy?.credits ?? null, errors };
 }
