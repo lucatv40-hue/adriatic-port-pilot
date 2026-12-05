@@ -39,7 +39,7 @@ function Notices() {
 
   return (
     <div className="mx-auto max-w-xl">
-      <div id="notice-map" className="h-56 scroll-mt-16">
+      <div id="notice-map" className="h-56 scroll-mt-32">
         <ClientOnly fallback={<div className="h-full animate-pulse bg-muted" />}>
           <Suspense fallback={<div className="h-full animate-pulse bg-muted" />}><NoticeMap notices={list} references={references} focus={focus} /></Suspense>
         </ClientOnly>
