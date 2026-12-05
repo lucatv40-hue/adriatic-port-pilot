@@ -5,6 +5,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { parseHhi, inNorthAdriatic, placeFor } from "@/lib/hhi";
 import { importIim } from "@/lib/iim-import.server";
+import { AVURNAV_ISSUER, AVURNAV_URL, parseAvurnav, upperAdriatic } from "@/lib/avurnav";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Admin = SupabaseClient<any>;
@@ -135,10 +136,43 @@ async function importItaly(admin: Admin) {
   return { added, credits: used, budget: FIRECRAWL_MONTHLY_BUDGET, errors };
 }
 
+// ---- Fonte 3: Avvisi urgenti ai naviganti Guardia Costiera (HTTP diretto, 0 crediti) ----
+// Testo trascritto integralmente, senza AI. Il portale mostra 10 avvisi per pagina: provo pagine più lunghe e, se rifiutate, uso la prima.
+async function importAvurnav(admin: Admin) {
+  let added = 0, updated = 0;
+  try {
+    const ua = { headers: { "User-Agent": "Mozilla/5.0 (compatible; RottaAdriatica/1.0; +https://adriatic-port-pilot.lovable.app)", "Accept-Language": "it-IT" } };
+    let html = "";
+    for (const u of [`${AVURNAV_URL}?delta=60`, AVURNAV_URL]) { const r = await fetch(u, ua); if (r.ok) { html = await r.text(); break; } }
+    if (!html) throw new Error("Portale Guardia Costiera non raggiungibile");
+    const items = upperAdriatic(parseAvurnav(html));
+    for (const it of items) {
+      const hash = await sha(it.text);
+      const { data: prev } = await admin.from("notices").select("id,content_hash").eq("source_key", it.key).maybeSingle();
+      const row = {
+        source_key: it.key, content_hash: hash, country: "IT", issuer: AVURNAV_ISSUER, ref: it.ref, zone: it.zone,
+        title: `${it.lang === "it" ? "AVURNAV" : "Coastal warning"} ${it.ref} – ${it.area.replace(/[.\s-]+$/, "")}`.slice(0, 200),
+        body: it.text, original_text: it.text, category: "altro", lat: it.lat, lon: it.lon, radius_km: it.verified ? 2 : 8, verified: it.verified,
+        valid_from: it.validFrom, valid_until: it.validUntil ?? new Date(Date.now() + 3 * 864e5).toISOString(), status: "attivo", source_url: AVURNAV_URL,
+      };
+      if (prev?.content_hash === hash) { await admin.from("notices").update({ valid_until: row.valid_until, status: "attivo" }).eq("id", prev.id); continue; }
+      const { error } = prev ? await admin.from("notices").update(row).eq("id", prev.id) : await admin.from("notices").insert(row);
+      if (error) throw new Error(error.message);
+      prev ? updated++ : added++;
+    }
+    await touchSource(admin, "gc-avurnav", "Guardia Costiera – avvisi urgenti radio", "IT", "http", 6, { last_ok_at: new Date().toISOString(), last_error: null, items_seen: items.length });
+    return { added, updated, error: null as string | null };
+  } catch (e) {
+    await touchSource(admin, "gc-avurnav", "Guardia Costiera – avvisi urgenti radio", "IT", "http", 6, { last_error: String(e).slice(0, 300) });
+    return { added, updated, error: String(e) };
+  }
+}
+
 export async function importNotices(admin: Admin, opts: { italy?: boolean } = { italy: true }) {
   const iim = await importIim(admin);
   const hhi = await importHhi(admin);
+  const radio = await importAvurnav(admin);
   const italy = opts.italy ? await importItaly(admin) : null;
-  const errors = [...iim.errors, hhi.error, ...(italy?.errors ?? [])].filter(Boolean) as string[];
-  return { added: hhi.added + (italy?.added ?? 0), iimReferences: iim.added, updated: hhi.updated, checked: hhi.added + hhi.updated, credits: italy?.credits ?? null, errors };
+  const errors = [...iim.errors, hhi.error, radio.error, ...(italy?.errors ?? [])].filter(Boolean) as string[];
+  return { added: hhi.added + radio.added + (italy?.added ?? 0), iimReferences: iim.added, updated: hhi.updated + radio.updated, checked: hhi.added + hhi.updated + radio.added + radio.updated, credits: italy?.credits ?? null, errors };
 }

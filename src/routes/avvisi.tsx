@@ -1,7 +1,8 @@
 import { createFileRoute, ClientOnly, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { lazy, Suspense, useMemo, useState } from "react";
-import { ExternalLink, MapPin, Bell, Settings2 } from "lucide-react";
+import { ExternalLink, MapPin, Bell, Settings2, Radio } from "lucide-react";
+import { isAvurnav } from "@/lib/avurnav";
 import { noticesQuery } from "@/lib/notices";
 import { isNoticeActive } from "@/lib/zones";
 import { REGIONS } from "@/lib/ports";
@@ -24,14 +25,16 @@ function Notices() {
   const [zone, setZone] = useState<string>("tutte");
   const [status, setStatus] = useState<"attivi" | "scaduti" | "tutti">("attivi");
   const [focus, setFocus] = useState<string | null>(null);
+  const [radio, setRadio] = useState(false);
   const list = useMemo(() => (q.data ?? [])
+    .filter((n) => isAvurnav(n) === radio)
     .filter((n) => zone === "tutte" || n.zone === zone)
     .filter((n) => status === "tutti" || (status === "attivi") === isNoticeActive(n.valid_until))
-    .sort((a, b) => b.created_at.localeCompare(a.created_at)), [q.data, zone, status]);
+    .sort((a, b) => b.created_at.localeCompare(a.created_at)), [q.data, zone, status, radio]);
   const chip = (on: boolean): "default" | "outline" => (on ? "default" : "outline");
-  const references = useMemo(() => status === 'scaduti' ? [] : (iim.data ?? []).flatMap((b) => b.references
+  const references = useMemo(() => status === 'scaduti' || radio ? [] : (iim.data ?? []).flatMap((b) => b.references
     .filter((r) => (zone === 'tutte' || r.zone === zone) && r.positions?.length)
-    .map((r) => ({ id: `iim:${r.ref}`, title: iimMeaning(r.title).title, positions: r.positions ?? [], source_url: b.source_url, page: r.page }))), [iim.data, zone, status]);
+    .map((r) => ({ id: `iim:${r.ref}`, title: iimMeaning(r.title).title, positions: r.positions ?? [], source_url: b.source_url, page: r.page }))), [iim.data, zone, status, radio]);
   const focusMap = (id: string) => {
     setFocus(id);
     document.getElementById('notice-map')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -46,8 +49,11 @@ function Notices() {
       </div>
       <div className="space-y-4 p-4">
         <div className="flex items-center justify-between">
-          <h1 className="font-display text-3xl">Avvisi ai naviganti</h1>
-          <Button asChild size="sm" variant="outline"><Link to="/allerte"><Bell /> Allerte</Link></Button>
+          <h1 className="font-display text-3xl">{radio ? "Avvisi radio" : "Avvisi ai naviganti"}</h1>
+          <div className="flex shrink-0 gap-2">
+            <Button size="sm" variant={radio ? "default" : "outline"} aria-pressed={radio} onClick={() => setRadio((r) => !r)}><Radio /> Radio</Button>
+            <Button asChild size="sm" variant="outline"><Link to="/allerte"><Bell /> Allerte</Link></Button>
+          </div>
         </div>
         <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
           {(["tutte", ...REGIONS] as const).map((r) => <Button key={r} size="sm" className="shrink-0 rounded-full" variant={chip(zone === r)} onClick={() => setZone(r)}>{r === "tutte" ? "Tutte le zone" : r}</Button>)}
@@ -55,6 +61,7 @@ function Notices() {
         <div className="grid grid-cols-3 gap-2">
           {(["attivi", "scaduti", "tutti"] as const).map((s) => <Button key={s} size="sm" variant={chip(status === s)} className="capitalize" onClick={() => setStatus(s)}>{s}</Button>)}
         </div>
+        {radio && <p className="text-xs text-muted-foreground">Avvisi urgenti (AVURNAV/NAVTEX) trasmessi via radio dalla Guardia Costiera per l'Alto Adriatico, trascritti integralmente. Restano validi la radio di bordo (VHF 16 e NAVTEX) e la fonte ufficiale.</p>}
         {q.isLoading && <p className="text-muted-foreground">Caricamento…</p>}
         {q.isError && <p className="text-destructive">Avvisi non disponibili, riprova.</p>}
         {q.data && list.length === 0 && <p className="text-muted-foreground">Nessun avviso con questi filtri.</p>}
@@ -68,7 +75,8 @@ function Notices() {
                 <span className="text-muted-foreground">· pubblicato {new Date(n.created_at).toLocaleDateString("it-IT")}</span>
               </div>
               <h2 className="text-lg font-bold">{n.title}</h2>
-              {n.body && <p className="text-muted-foreground">{n.body}</p>}
+              {n.body && (isAvurnav(n) ? <pre className="whitespace-pre-wrap break-words rounded-lg bg-muted p-2 font-mono text-xs leading-snug">{n.body}</pre> : <p className="text-muted-foreground">{n.body}</p>)}
+              {isAvurnav(n) && !n.verified && <p className="text-xs text-muted-foreground">Posizione indicativa della località citata: il messaggio non riporta coordinate.</p>}
               <p className="text-sm font-bold">Scadenza: {new Date(n.valid_until).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" })}</p>
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" onClick={() => focusMap(n.id)}><MapPin /> Zona sulla mappa</Button>
@@ -77,7 +85,7 @@ function Notices() {
             </article>
           );
         })}
-        {status !== "scaduti" && <IimReferences zone={zone} onFocus={focusMap} />}
+        {status !== "scaduti" && !radio && <IimReferences zone={zone} onFocus={focusMap} />}
         <Link to="/admin/avvisi" className="flex items-center justify-center gap-1 pt-2 text-xs text-muted-foreground"><Settings2 className="h-3 w-3" /> Pannello admin</Link>
         <Link to="/admin/gestori" className="flex items-center justify-center gap-1 text-xs text-muted-foreground"><Settings2 className="h-3 w-3" /> Richieste gestori</Link>
       </div>
