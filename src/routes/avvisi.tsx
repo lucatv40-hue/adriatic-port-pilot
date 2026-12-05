@@ -9,6 +9,7 @@ import { REGIONS } from "@/lib/ports";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { IimReferences } from "@/components/IimReferences";
+import { SloveniaBulletins } from "@/components/SloveniaBulletins";
 import { iimQuery } from "@/lib/iim-queries";
 import { iimMeaning } from "@/lib/iim";
 
@@ -85,6 +86,7 @@ function Notices() {
             </article>
           );
         })}
+        {status !== "scaduti" && !radio && (zone === "tutte" || zone === "Istria") && <SloveniaBulletins />}
         {status !== "scaduti" && !radio && <IimReferences zone={zone} onFocus={focusMap} />}
         <Link to="/admin/avvisi" className="flex items-center justify-center gap-1 pt-2 text-xs text-muted-foreground"><Settings2 className="h-3 w-3" /> Pannello admin</Link>
         <Link to="/admin/gestori" className="flex items-center justify-center gap-1 text-xs text-muted-foreground"><Settings2 className="h-3 w-3" /> Richieste gestori</Link>

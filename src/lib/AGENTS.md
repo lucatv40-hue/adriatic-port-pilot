@@ -10,3 +10,4 @@
 - clouds.ts: Tratta 'Nuvole' replaces the radar box with ICON-2I cloud_cover grid (Open-Meteo, same model as wind), hourly slider forward 72 h, slim bottom bar so the North Adriatic stays visible.
 - copilot.ts: the Copilota button summarises only app-computed facts (ETA weather, worst section, route notices, AIS risks) via AI Gateway openai/gpt-6-astra in login-gated askCopilot; it must never propose routes or invent data (tested).
 - avurnav.ts: Guardia Costiera AVURNAV/NAVTEX urgent radio notices, pure tested parser; imported every 6 h with HHI (free HTTP, no AI, verbatim text), Upper Adriatic only, positions only from written coordinates or known places (unverified); shown only behind the Avvisi 'Radio' button.
+- slovenia.ts: Slovenian monthly Obvestila za pomorščake shown as official PDF links only (live server fetch, tested parser), under Avvisi for Istria/Tutte; no text or positions extracted yet.
