@@ -37,7 +37,7 @@ export default function NoticeMap({ notices, references = EMPTY_REFERENCES, focu
       content.append(heading, explanation, coords, link);
       const tooltip = document.createElement('span'); tooltip.textContent = `${r.title} · IIM`;
       L.circleMarker([p.lat, p.lon], { radius: r.id === focus ? 9 : 6, className: 'iim-reference-dot' })
-        .bindTooltip(tooltip).bindPopup(content, { className: 'iim-reference-popup' }).addTo(layer);
+        .bindTooltip(tooltip).bindPopup(content, { className: 'iim-reference-popup', autoPanPaddingTopLeft: L.point(10, 44), autoPanPaddingBottomRight: L.point(10, 10) }).addTo(layer);
     }));
     const f = notices.find((n) => n.id === focus);
     if (f) m.flyTo([f.lat, f.lon], 10, { duration: 0.6 });
