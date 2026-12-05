@@ -8,7 +8,7 @@ vi.mock("unpdf", () => ({
 }));
 afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); });
 
-function admin(known: { source_url: string }[] = []) {
+function admin(known: { source_url: string; references?: { positions?: { lat: number; lon: number }[] }[] }[] = []) {
   const written: Record<string, unknown>[] = [];
   const upsert = vi.fn(async (row: Record<string, unknown>) => { written.push(row); return { error: null }; });
   const db = { from: vi.fn(() => ({ select: () => ({ in: async () => ({ data: known, error: null }) }), upsert })) };
@@ -43,5 +43,21 @@ describe("Importazione bibliografica IIM", () => {
     expect(written).toHaveLength(1);
     expect(written[0]?.["id"]).toBe("iim");
     expect(written[0]).not.toHaveProperty("references");
+  });
+  it("rilegge una volta i vecchi riferimenti senza coordinate, massimo due PDF", async () => {
+    const urls = [1, 2, 3].map((n) => `https://www.marina.difesa.it/2026/fascicolo/0${n}_26.pdf`);
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response(url.endsWith('.pdf') ? 'pdf' : urls.map((u) => `<a href="${u}"></a>`).join(''))));
+    const { db, written } = admin(urls.map((url) => ({ source_url: url, references: [{}] })));
+    await importIim(db as unknown as Parameters<typeof importIim>[0]);
+    expect(written.filter((r) => r['source_url'])).toHaveLength(2);
+    expect(destroy).toHaveBeenCalledTimes(2);
+  });
+  it("non rilegge riferimenti già controllati anche quando non hanno coordinate", async () => {
+    const url = 'https://www.marina.difesa.it/2026/fascicolo/01_26.pdf';
+    const fetcher = vi.fn(async () => new Response(`<a href="${url}"></a>`));
+    vi.stubGlobal('fetch', fetcher);
+    const { db } = admin([{ source_url: url, references: [{ positions: [] }] }]);
+    await importIim(db as unknown as Parameters<typeof importIim>[0]);
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
 });

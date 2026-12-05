@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { extractText, getDocumentProxy } from "unpdf";
-import { IIM_INDEX, iimDocuments, parseIim } from "./iim";
+import { IIM_INDEX, iimDocuments, parseIim, type IimReference } from "./iim";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function importIim(admin: SupabaseClient<any>) {
@@ -11,11 +11,12 @@ export async function importIim(admin: SupabaseClient<any>) {
     if (!index.ok) throw new Error(`Indice IIM: HTTP ${index.status}`);
     const docs = iimDocuments(await index.text(), new Date().getUTCFullYear());
     if (!docs.length) throw new Error("Nessun fascicolo IIM corrente riconosciuto");
-    const { data: known, error: readError } = await admin.from("iim_bulletins").select("source_url").in("source_url", docs.map((d) => d.url));
+    const { data: known, error: readError } = await admin.from("iim_bulletins").select("source_url,references").in("source_url", docs.map((d) => d.url));
     if (readError) throw readError;
-    const seen = new Set((known ?? []).map((d: { source_url: string }) => d.source_url));
+    const seen = new Set((known ?? []).filter((d: { references?: IimReference[] }) => !d.references?.some((r) => r.positions === undefined)).map((d: { source_url: string }) => d.source_url));
     // Two sequential PDFs per run bound Worker CPU and memory; cached documents
-    // (including empty bulletins) are not re-extracted. The six latest fill gradually.
+    // (including empty bulletins) are not re-extracted. Legacy references without
+    // coordinate metadata are refreshed once, still at most two PDFs per run.
     for (const doc of docs.filter((d) => !seen.has(d.url)).slice(0, 2)) {
       const r = await fetch(doc.url, { signal: AbortSignal.timeout(20000) });
       if (!r.ok) throw new Error(`Fascicolo IIM ${doc.number}: HTTP ${r.status}`);

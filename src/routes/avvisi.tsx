@@ -8,6 +8,8 @@ import { REGIONS } from "@/lib/ports";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { IimReferences } from "@/components/IimReferences";
+import { iimQuery } from "@/lib/iim-queries";
+import { iimMeaning } from "@/lib/iim";
 
 const NoticeMap = lazy(() => import("@/components/NoticeMap"));
 
@@ -18,6 +20,7 @@ export const Route = createFileRoute("/avvisi")({
 
 function Notices() {
   const q = useQuery(noticesQuery);
+  const iim = useQuery(iimQuery);
   const [zone, setZone] = useState<string>("tutte");
   const [status, setStatus] = useState<"attivi" | "scaduti" | "tutti">("attivi");
   const [focus, setFocus] = useState<string | null>(null);
@@ -26,12 +29,19 @@ function Notices() {
     .filter((n) => status === "tutti" || (status === "attivi") === isNoticeActive(n.valid_until))
     .sort((a, b) => b.created_at.localeCompare(a.created_at)), [q.data, zone, status]);
   const chip = (on: boolean): "default" | "outline" => (on ? "default" : "outline");
+  const references = useMemo(() => status === 'scaduti' ? [] : (iim.data ?? []).flatMap((b) => b.references
+    .filter((r) => (zone === 'tutte' || r.zone === zone) && r.positions?.length)
+    .map((r) => ({ id: `iim:${r.ref}`, title: iimMeaning(r.title).title, positions: r.positions ?? [], source_url: b.source_url, page: r.page }))), [iim.data, zone, status]);
+  const focusMap = (id: string) => {
+    setFocus(id);
+    document.getElementById('notice-map')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
     <div className="mx-auto max-w-xl">
-      <div className="h-56">
+      <div id="notice-map" className="h-56 scroll-mt-16">
         <ClientOnly fallback={<div className="h-full animate-pulse bg-muted" />}>
-          <Suspense fallback={<div className="h-full animate-pulse bg-muted" />}><NoticeMap notices={list} focus={focus} /></Suspense>
+          <Suspense fallback={<div className="h-full animate-pulse bg-muted" />}><NoticeMap notices={list} references={references} focus={focus} /></Suspense>
         </ClientOnly>
       </div>
       <div className="space-y-4 p-4">
@@ -61,13 +71,13 @@ function Notices() {
               {n.body && <p className="text-muted-foreground">{n.body}</p>}
               <p className="text-sm font-bold">Scadenza: {new Date(n.valid_until).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" })}</p>
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" variant="outline" onClick={() => { setFocus(n.id); window.scrollTo({ top: 0, behavior: "smooth" }); }}><MapPin /> Zona sulla mappa</Button>
+                <Button size="sm" variant="outline" onClick={() => focusMap(n.id)}><MapPin /> Zona sulla mappa</Button>
                 {n.source_url && <Button asChild size="sm" variant="ghost"><a href={n.source_url} target="_blank" rel="noreferrer">Fonte ufficiale <ExternalLink /></a></Button>}
               </div>
             </article>
           );
         })}
-        {status !== "scaduti" && <IimReferences zone={zone} />}
+        {status !== "scaduti" && <IimReferences zone={zone} onFocus={focusMap} />}
         <Link to="/admin/avvisi" className="flex items-center justify-center gap-1 pt-2 text-xs text-muted-foreground"><Settings2 className="h-3 w-3" /> Pannello admin</Link>
         <Link to="/admin/gestori" className="flex items-center justify-center gap-1 text-xs text-muted-foreground"><Settings2 className="h-3 w-3" /> Richieste gestori</Link>
       </div>
