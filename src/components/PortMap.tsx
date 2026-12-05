@@ -9,6 +9,7 @@ import type { Port, FitLevel } from "@/lib/ports";
 import { MAP_VIEW_KEY } from "@/lib/offline";
 import { addNeverinControl } from "@/components/NeverinControl";
 import { Button } from "@/components/ui/button";
+import { WindControl } from "@/components/WindControl";
 
 export default function PortMap({ ports, levels, onSelect }: { ports: Port[]; levels: Map<string, FitLevel>; onSelect: (id: string) => void }) {
   const el = useRef<HTMLDivElement>(null);
@@ -18,6 +19,7 @@ export default function PortMap({ ports, levels, onSelect }: { ports: Port[]; le
   const me = useRef<L.CircleMarker | null>(null);
   const sel = useRef(onSelect); sel.current = onSelect;
   const [seaOn, setSeaOn] = useState(true);
+  const [instance, setInstance] = useState<L.Map | null>(null);
 
   useEffect(() => {
     if (!el.current || map.current) return;
@@ -36,6 +38,7 @@ export default function PortMap({ ports, levels, onSelect }: { ports: Port[]; le
     }).addTo(m);
     map.current = m;
     addNeverinControl(m);
+    setInstance(m);
     return () => { m.scrollWheelZoom.disable(); m.remove(); map.current = null; };
   }, []);
 
@@ -72,6 +75,7 @@ export default function PortMap({ ports, levels, onSelect }: { ports: Port[]; le
   return (
     <div className="relative h-full w-full">
       <div ref={el} className="h-full w-full" />
+      <WindControl map={instance} />
       <div className="absolute bottom-6 right-3 z-[500] flex flex-col gap-2">
         <Button size="icon" onClick={toggleSea} title="Livello OpenSeaMap" aria-label="Livello OpenSeaMap" aria-pressed={seaOn}
           className={`h-12 w-12 rounded-full shadow-float ${seaOn ? "bg-primary text-primary-foreground" : "bg-card text-foreground"}`}><Layers /></Button>

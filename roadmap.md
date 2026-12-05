@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Fatto
+- [x] Pulsante Vento sotto Neverin nelle mappe porti e tratta, per attivare o nascondere le scie colorate ICON-2I.
 - [x] Togliere la generazione della rotta alternativa: la scelta resta al capitano (Info Rotta mostra solo il tratto peggiore e i consigli orari).
 - [x] Salvare le rotte pianificate (pulsante "Salva rotta" in Tratta + pagina "Le mie rotte" con riapertura).
 - [x] Email quando il meteo di una tratta salvata peggiora: controllo orario, una email per tratta, massimo una ogni 12 ore.

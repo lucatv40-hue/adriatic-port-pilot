@@ -244,6 +244,8 @@ button, a, input, label { touch-action: manipulation; }
 .neverin-control { margin-top: 0 !important; }
 .neverin-control a { display: flex; align-items: center; justify-content: center; min-height: 30px; padding-inline: 9px; border: 1px solid var(--border); border-radius: 4px; background: var(--card); color: var(--foreground); font-size: 12px; font-weight: 700; letter-spacing: .02em; text-decoration: none; box-shadow: var(--shadow-float); }
 .neverin-control a:hover { background: var(--muted); }
+.wind-control { margin-top: 3px !important; min-width: 65px; }
+.wind-control-status { display: block; position: absolute; right: 0; top: 34px; white-space: nowrap; background: var(--card); color: var(--foreground); border: 1px solid var(--border); border-radius: 4px; padding: 3px 5px; font-size: 12px; box-shadow: var(--shadow-float); }
 .orthophoto-view .leaflet-tile-pane, .dark .orthophoto-view .leaflet-tile-pane { filter: none; }
 .route-map .leaflet-bottom { bottom: 64px; z-index: 450; }
 .forecast-wind { --forecast-color: var(--forecast-wind); }

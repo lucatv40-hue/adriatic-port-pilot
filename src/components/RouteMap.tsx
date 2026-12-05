@@ -6,7 +6,7 @@ import L from "@/lib/leaflet-rotated";
 import "leaflet/dist/leaflet.css";
 import { PORTS } from "@/lib/ports";
 import { AnimatedWeatherLayer } from "@/components/AnimatedWeatherLayer";
-import { WindFlowLayer } from "@/components/WindFlowLayer";
+import { WindControl } from "@/components/WindControl";
 import { CloudLeafletLayer } from "@/components/CloudLeafletLayer";
 import type { CloudGrid } from "@/lib/clouds";
 import type { WindGrid } from "@/lib/wind-grid";
@@ -267,5 +267,5 @@ export default function RouteMap({ cloudGrid = null, cloudIndex = 0, from, to, p
     </div>
     <div>Ingresso {formatRouteTime(hazardLabel.section.entry)}</div>
     <div>Uscita {formatRouteTime(hazardLabel.section.exit)}</div>
-  </>, hazardLabel.element)}{drawing && <div className="crosshair" aria-hidden="true" />}{windGrid.length > 0 && <WindFlowLayer map={instance} frames={windGrid} time={time} />}{animated && !moving && <AnimatedWeatherLayer map={instance} forecasts={forecasts} time={time} thresholds={thresholds} />}</>;
+  </>, hazardLabel.element)}{drawing && <div className="crosshair" aria-hidden="true" />}<WindControl map={instance} frames={windGrid} time={time} />{animated && !moving && <AnimatedWeatherLayer map={instance} forecasts={forecasts} time={time} thresholds={thresholds} />}</>;
 }
