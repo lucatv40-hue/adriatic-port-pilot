@@ -23,6 +23,9 @@ import { WeatherTimeline } from "@/components/WeatherTimeline";
 import { WindFlowLegend } from "@/components/WindFlowLegend";
 import { VoyagePlayer } from "@/components/VoyagePlayer";
 import { DepartureAdvice } from "@/components/DepartureAdvice";
+import { CopilotPanel } from "@/components/CopilotPanel";
+import { buildFacts } from "@/lib/copilot";
+import { worstRouteSection } from "@/lib/route-risk";
 import { boatAt, alongSailLeg } from "@/lib/voyage";
 import { useWindGrid } from "@/lib/wind-grid-loader";
 import { routePlan, crossesLand, onLand, inLagoon } from "@/lib/sea-route";
@@ -82,6 +85,7 @@ function PlanInner() {
   const [sail, setSail] = useState(false);
   const [sailMode, setSailMode] = useState<SailMode>("vmc");
   const [advice, setAdvice] = useState(false);
+  const [copilot, setCopilot] = useState(false);
   const [aisOn, setAisOn] = useState(false);
   const [radarOn, setRadarOn] = useState(false);
   const clouds = useClouds(radarOn);
@@ -179,7 +183,7 @@ function PlanInner() {
   const startFree = () => { if (!askClear()) return; setEditedRoute(null); setFree(true); setFrom(null); setTo(null); setFreePoints([]); setDraft([]); setDrawing(true); setSail(false); setHazard(null); setAdvice(false); };
   const addWaypoint = () => { const c = centerRef.current?.(); if (c) setDraft((d) => [...d, c]); };
   const finish = () => { const c = centerRef.current?.(); const pts = c && draft.length ? [...draft, c] : draft; if (pts.length >= 2) { setFreePoints(pts); setDraft([]); setDrawing(false); setHazard(null); } };
-  const reset = () => { setEditedRoute(null); setFrom(null); setTo(null); setFree(false); setDrawing(false); setDraft([]); setFreePoints([]); setSail(false); setHazard(null); setAdvice(false); };
+  const reset = () => { setEditedRoute(null); setFrom(null); setTo(null); setFree(false); setDrawing(false); setDraft([]); setFreePoints([]); setSail(false); setHazard(null); setAdvice(false); setCopilot(false); };
   const nq = useQuery(noticesQuery);
   const sq = useQuery(sourcesQuery);
   const start = schedule[0]?.arrival ?? departureTimestamp(departure), end = lastStop?.arrival ?? start;
@@ -246,6 +250,7 @@ function PlanInner() {
       <div className="weather-bar">
         {!free && <button type="button" className="pill-btn" onClick={startFree}>Rotta</button>}
         {points.length >= 2 && q.data && <button type="button" className="pill-btn" aria-pressed={advice} onClick={() => setAdvice(!advice)}>Info<br />Rotta</button>}
+        {points.length >= 2 && q.data && <button type="button" className="pill-btn" aria-pressed={copilot} onClick={() => setCopilot(!copilot)}>Copilota</button>}
         {points.length >= 2 && <button type="button" className="pill-btn" onClick={() => setLegs(!legs)} aria-pressed={legs}>Miglia<br />e gradi</button>}
         {points.length >= 2 && <button type="button" className="pill-btn" onClick={() => setWeatherTags(!weatherTags)} aria-pressed={weatherTags}>Vento<br />e onda</button>}
         {points.length >= 2 && <button type="button" className="pill-btn pill-danger" onClick={() => { if (window.confirm("Cancellare la rotta?")) reset(); }} aria-label="Cancella rotta" title="Cancella rotta"><Trash2 className="h-4 w-4" /></button>}
@@ -256,6 +261,12 @@ function PlanInner() {
       {animated && points.length >= 2 && q.data && <WeatherTimeline key={`${from}-${to}-icon2i`} times={q.data[0]?.series.time ?? []} time={selectedTime} onTime={setSelectedTime} />}
       {animated && windGrid.length > 0 && <WindFlowLegend />}</div>
       {advice && points.length >= 2 && q.data && <DepartureAdvice points={points} departure={start} speedKn={Number(speed)} thresholds={t} sailMode={sailMode} initial={sail ? "vela" : "motore"} onHighlight={setHazard} onClose={() => setAdvice(false)} onUse={(d, m) => { setReference(null); setSelectedTime(null); setDeparture(localDepartureValue(new Date(d))); setSail(m === "vela"); setAdvice(false); }} />}
+      {copilot && points.length >= 2 && q.data && schedule.length >= 2 && <CopilotPanel key={`${routeKey}-${start}-${speed}-${sail}`} onClose={() => setCopilot(false)} facts={buildFacts({
+        from: free ? "Rotta libera" : a?.name ?? "Partenza", to: free ? "" : b?.name ?? "Arrivo", sail, speedKn: Number(speed) || 6, thresholds: t,
+        stops: schedule, forecasts: q.data, worst: worstRouteSection(points, q.data, start, Number(speed) || 6, t),
+        notices: notices.map(({ n, m }) => ({ title: n.title, kind: m.kind, distanceKm: m.distanceKm })),
+        ais: aisAlerts.map(({ t: v, c }) => ({ name: v.name ?? v.mmsi, cpaNm: c.cpa, tcpaMin: c.tcpa, risk: risk(c) })),
+      })} />}
       {voyage && points.length >= 2 && q.data && schedule.length >= 2 && <VoyagePlayer points={points} stops={schedule} forecasts={q.data} speedKn={Number(speed)} time={simTime} onTime={setVoyageTime} onShift={shiftDeparture} thresholds={t} />}
 
       <RouteCurtain summary={lastStop ? `${lastStop.distanceNm.toFixed(1)} Mn · arrivo ${formatRouteTime(lastStop.arrival)}` : "Partenza, velocità e previsioni"}>
