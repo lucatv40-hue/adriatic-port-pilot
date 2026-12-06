@@ -17,6 +17,17 @@ export function RouteCurtain({ children, summary }: { children: ReactNode; summa
   const move = useDesktopDrag();
   const drag = useRef<{ y: number; height: number; moved: boolean } | null>(null);
 
+  // Publishes the sheet height so bottom-anchored map panels can sit above it.
+  useEffect(() => {
+    const el = sheet.current, parent = el?.parentElement;
+    if (!el || !parent) return;
+    const publish = () => parent.style.setProperty("--curtain-h", `${el.getBoundingClientRect().height}px`);
+    publish();
+    const observer = new ResizeObserver(publish);
+    observer.observe(el);
+    return () => { observer.disconnect(); parent.style.removeProperty("--curtain-h"); };
+  }, []);
+
   return (
     <section ref={sheet} style={desktop ? move.style : undefined} className={`compact-panel route-curtain stage-${stage}`} aria-label="Dati e grafici della tratta">
       <div className="curtain-grip drag-handle" title={desktop ? "Trascina per spostare" : undefined} onPointerDown={(e) => {

@@ -235,7 +235,7 @@ function PlanInner() {
         <button type="button" className="pill-btn" aria-pressed={aisOn} onClick={() => setAisOn(!aisOn)}>AIS</button>
         <Button variant="ghost" className="pill-btn" aria-pressed={radarOn} onClick={() => setRadarOn(!radarOn)}>Nuvole</Button>
       </div>
-      {radarOn && <div className="absolute bottom-1 left-1 right-1 z-[560] lg:right-auto lg:w-[28rem]"><CloudControls clouds={clouds} onClose={() => setRadarOn(false)} /></div>}
+      {radarOn && <div className="cloud-panel" role="region" aria-label="Nuvole"><CloudControls clouds={clouds} onClose={() => setRadarOn(false)} /></div>}
       {aisOn && <div className="ais-panel" role="region" aria-label="AIS anticollisione">
         <div className="flex items-center justify-between gap-2"><b>AIS anticollisione</b><button type="button" aria-label="Chiudi AIS" onClick={() => setAisOn(false)}>✕</button></div>
         <p>{ais.status.web || "Cerco navi in rete…"}{ais.status.bordo ? ` · ${ais.status.bordo}` : ""}</p>
