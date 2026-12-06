@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { AisTarget } from "@/lib/ais";
 
-/** Collects ~15 s of live AIS positions for the northern Adriatic from aisstream.io. */
+/** Collects ~15 s of live AIS positions for the northern Adriatic from Open Waters (aisstream fallback). */
 export const fetchAisTargets = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async (): Promise<{ targets: AisTarget[]; error: string | null }> => {
@@ -29,8 +29,28 @@ export const fetchAisTargets = createServerFn({ method: "GET" })
       ws.addEventListener("error", () => { clearTimeout(stop); resolve(got); });
       ws.addEventListener("close", () => { clearTimeout(stop); resolve(got); });
     });
-    // OpenSeaFeed: keyless aisstream-compatible feed that replays known vessels; aisstream shuts down 31/12/2026.
-    const ok = await collect("wss://stream.openseafeed.com/v1/stream", undefined, 8000);
+    // Open Waters: keyless realtime AIS (personal use free); aisstream shuts down 31/12/2026.
+    const openWaters = (ms: number) => new Promise<boolean>((resolve) => {
+      let got = false; let ws: WebSocket;
+      try { ws = new WebSocket("wss://ais.openwaters.io/v1/stream"); } catch { resolve(false); return; }
+      const stop = setTimeout(() => { try { ws.close(); } catch { /* closed */ } resolve(got); }, ms);
+      ws.addEventListener("open", () => ws.send(JSON.stringify({ type: "subscribe", bbox: [[43.5, 12.0, 46.0, 15.5]] })));
+      ws.addEventListener("message", async (ev) => {
+        try {
+          const raw = typeof ev.data === "string" ? ev.data : await new Response(ev.data as Blob).text();
+          const e = JSON.parse(raw) as { type?: string; mmsi?: number; lat?: number; lon?: number; message?: { Sog?: number; Cog?: number; TrueHeading?: number; Name?: string } };
+          if (e.type !== "event" || e.mmsi === undefined || typeof e.lat !== "number" || typeof e.lon !== "number") return;
+          const r = e.message ?? {}; const id = String(e.mmsi); const prev = found.get(id);
+          const t: AisTarget = { mmsi: id, lat: e.lat, lon: e.lon, sog: r.Sog ?? prev?.sog ?? 0, cog: r.Cog ?? prev?.cog ?? 0, at: Date.now(), source: "web" };
+          const n = r.Name?.trim() || prev?.name; if (n) t.name = n;
+          if (r.TrueHeading !== undefined && r.TrueHeading < 360) t.heading = r.TrueHeading;
+          found.set(id, t); got = true;
+        } catch { /* skip malformed */ }
+      });
+      ws.addEventListener("error", () => { clearTimeout(stop); resolve(got); });
+      ws.addEventListener("close", () => { clearTimeout(stop); resolve(got); });
+    });
+    const ok = await openWaters(10000);
     if (!ok && key) await collect("wss://stream.aisstream.io/v0/stream", key, 15000);
     if (!found.size) return { targets: [], error: "Nessuna nave ricevuta dalla rete AIS (servizio non raggiungibile)" };
     return { targets: [...found.values()], error: null };
